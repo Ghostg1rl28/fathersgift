@@ -1,0 +1,110 @@
+/* styles.css
+   Estilos extraídos desde el HTML original de la "terminal_regalo".
+   Guarda este archivo en la misma carpeta que terminal_regalo.html
+*/
+
+/* Paleta y reseteo básico */
+:root{
+    --bg:#0b0f13;
+    --text:#cfe7ff;
+    --muted:#89a3bf;
+    --accent:#7ee787;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:"Courier New", Courier, monospace;background:var(--bg);color:var(--text)}
+  
+  /* Contenedor principal */
+  .wrap{
+    max-width:920px;
+    margin:28px auto;
+    padding:20px;
+    border-radius:8px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    box-shadow:0 8px 30px rgba(0,0,0,0.6);
+  }
+  
+  /* Título */
+  .title{
+    margin:0 0 8px 0;
+    color:var(--accent);
+    font-weight:600;
+    font-size:18px;
+  }
+  
+  /* "pantalla" de la terminal */
+  .screen{
+    height:62vh;
+    background:#071018;
+    border-radius:6px;
+    padding:14px;
+    overflow:auto;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+  }
+  
+  /* líneas de texto */
+  .line{
+    white-space:pre-wrap;
+    word-break:break-word;
+    margin:4px 0;
+    font-size:14px;
+    color:var(--text);
+  }
+  .muted{color:var(--muted); font-size:13px}
+  
+  /* prompt y control de entrada */
+  .prompt{display:flex; gap:8px; align-items:flex-start}
+  .prompt .label{color:var(--accent); width:70px; font-weight:700}
+  #inputLine{
+    flex:1;
+    outline:none;
+    border:none;
+    background:transparent;
+    color:var(--text);
+    font-family:inherit;
+    font-size:14px;
+    padding:6px 8px;
+    border-radius:4px;
+  }
+  
+  /* botones */
+  .controls{display:flex; gap:8px; margin-top:12px}
+  button{
+    background:#0f1720;
+    color:var(--text);
+    padding:8px 10px;
+    border-radius:6px;
+    border:1px solid rgba(255,255,255,0.03);
+    cursor:pointer;
+    font-family:inherit;
+    font-size:13px;
+  }
+  
+  /* mensaje revelado */
+  .reveal{
+    margin-top:12px;
+    padding:12px;
+    border-radius:6px;
+    background:linear-gradient(90deg,#06221b,#07202a);
+    color:#dfffe8;
+    font-weight:600;
+    font-size:16px;
+  }
+  
+  /* canvas de confetti */
+  .confetti-canvas{
+    position:fixed;
+    left:0;
+    top:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:9999;
+  }
+  
+  /* responsive */
+  @media(max-width:640px){
+    .wrap{margin:10px}
+    .screen{height:52vh}
+    .prompt .label{width:58px}
+  }
+  

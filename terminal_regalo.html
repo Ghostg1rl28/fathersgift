@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Terminal — Regalo</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap" role="main">
+  <h2 class="title">Terminal — Sistema: Regalo</h2>
+  <div class="screen" id="screen" aria-live="polite"></div>
+
+  <div class="controls">
+    <div style="flex:1;display:flex;align-items:center;gap:8px;">
+      <div class="prompt" style="flex:1">
+        <div class="label">user@pc:</div>
+        <input id="inputLine" autocomplete="off" placeholder="Escribe 'help' y presiona Enter" />
+      </div>
+    </div>
+    <button id="btnHelp">help</button>
+    <button id="btnClear">clear</button>
+    <button id="btnOpen">abrir</button>
+  </div>
+
+  <div style="margin-top:10px" class="muted">Tip: el regalo "se revela" si escribes la palabra correcta (si quieres cambiarla, edita la variable <code>secrets</code> en el HTML).</div>
+</div>
+
+<canvas class="confetti-canvas" id="confetti"></canvas>
+
+<script>
+(function(){
+  const screen = document.getElementById('screen');
+  const input = document.getElementById('inputLine');
+  const btnHelp = document.getElementById('btnHelp');
+  const btnClear = document.getElementById('btnClear');
+  const btnOpen = document.getElementById('btnOpen');
+  input.focus();
+
+  // ---- CONFIG: cambia las palabras secretas si quieres ----
+  const secrets = ['felizcumple','abrir-regalo','abrir','sudo','feliz']; 
+  // -------------------------------------------------------
+
+  function append(text, className){
+    const el = document.createElement('div');
+    el.className = 'line' + (className? ' '+className : '');
+    el.textContent = text;
+    screen.appendChild(el);
+    screen.scrollTop = screen.scrollHeight;
+  }
+
+  function typeAppend(text, delay=8, cb){
+    let i=0; const container = document.createElement('div'); container.className='line';
+    screen.appendChild(container);
+    screen.scrollTop = screen.scrollHeight;
+    function step(){
+      if(i<=text.length){
+        container.textContent = text.slice(0,i);
+        i++;
+        screen.scrollTop = screen.scrollHeight;
+        setTimeout(step, delay + Math.random()*10);
+      } else if(cb) cb();
+    }
+    step();
+  }
+
+  function showWelcome(){
+    append('Bienvenido al sistema local.');
+    append('Escribe "help" para ver los comandos disponibles.');
+    append('');
+  }
+
+  function showHelp(){
+    append('Comandos disponibles:');
+    append('  help          - muestra esta ayuda');
+    append('  time          - muestra la hora del sistema');
+    append('  about         - info del regalo (para geeks)');
+    append('  open / abrir  - intenta abrir el regalo (o usa la palabra secreta)');
+    append('  clear         - limpia la pantalla');
+    append('  echo <texto>  - muestra texto');
+    append('');
+    append('También puedes probar palabras secretas (no listadas) para revelar una sorpresa.');
+  }
+
+  function revealGift(){
+    const box = document.createElement('div');
+    box.className = 'reveal';
+    box.innerHTML = `
+      🎉 <span style="font-weight:800">FELIZ CUMPLE, PAPI TINI</span> 🎉<br>
+       un "script" humilde pero con intención. <br>
+      <span style="display:block;margin-top:8px;font-size:13px;color:#d0ffd7">Consejo: imprime la página o guárdala y dale el .BAT que abre esto.</span>
+    `;
+    screen.appendChild(box);
+    spawnConfetti(120);
+    screen.scrollTop = screen.scrollHeight;
+  }
+
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  function resize(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resize); resize();
+
+  let particles = [];
+  function spawnConfetti(n=60){
+    particles = [];
+    const colors = ['#FF7A7A','#FFD27A','#7AE0FF','#7AFFB9','#C17AFF'];
+    for(let i=0;i<n;i++){
+      particles.push({
+        x: Math.random()*canvas.width,
+        y: -10 - Math.random()*200,
+        vx: (Math.random()-0.5)*3,
+        vy: 1 + Math.random()*4,
+        r: 6 + Math.random()*8,
+        color: colors[Math.floor(Math.random()*colors.length)],
+        rot: Math.random()*360,
+        vr: (Math.random()-0.5)*0.5
+      });
+    }
+    animConfetti();
+  }
+  let confettiAnim = null;
+  function animConfetti(){
+    if(confettiAnim) cancelAnimationFrame(confettiAnim);
+    function frame(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      for(let i=particles.length-1;i>=0;i--){
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x,p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.r/2, -p.r/2, p.r, p.r*0.6);
+        ctx.restore();
+        if(p.y > canvas.height + 50) particles.splice(i,1);
+      }
+      if(particles.length>0) confettiAnim = requestAnimationFrame(frame);
+      else { ctx.clearRect(0,0,canvas.width,canvas.height); confettiAnim = null; }
+    }
+    frame();
+  }
+
+  function handle(cmdRaw){
+    const cmd = cmdRaw.trim();
+    if(!cmd){ append(''); return; }
+    append('> ' + cmd, 'muted');
+    const parts = cmd.split(/\s+/);
+    const c = parts[0].toLowerCase();
+
+    if(secrets.includes(c) || secrets.includes(cmd.toLowerCase())){
+      typeAppend('Verificando palabra secreta...', 10, revealGift);
+      return;
+    }
+
+    if(c === 'help'){
+      showHelp(); return;
+    }
+    if(c === 'time'){
+      append(new Date().toLocaleString());
+      return;
+    }
+    if(c === 'about'){
+      append('Proyecto: terminal_regalo.html — hecho a mano para demostrar que sabes lo que haces.'); return;
+    }
+    if(c === 'open' || c === 'abrir'){
+      append('Intentando abrir el regalo... (prueba la palabra secreta si no se revela).');
+      return;
+    }
+    if(c === 'clear'){
+      screen.innerHTML = ''; return;
+    }
+    if(c === 'echo'){
+      append(parts.slice(1).join(' ')); return;
+    }
+    append(`Comando no encontrado: ${c} — escribe "help".`);
+  }
+
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      handle(input.value);
+      input.value = '';
+    } else if(e.key === 'ArrowUp'){
+      e.preventDefault();
+    }
+  });
+
+  btnHelp.addEventListener('click', ()=>{ handle('help'); input.focus(); });
+  btnClear.addEventListener('click', ()=>{ handle('clear'); input.focus(); });
+  btnOpen.addEventListener('click', ()=>{ handle('open'); input.focus(); });
+
+  showWelcome();
+
+  document.addEventListener('keydown', function(e){
+    if(e.ctrlKey && e.key === 'g'){ handle(secrets[0]); }
+  });
+
+})();
+</script>
+</body>
+</html>
